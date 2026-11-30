@@ -1,25 +1,20 @@
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL, KEYS_API } from "@/shared/config/api";
 import { queryOptions } from "@tanstack/react-query";
-import { u } from "motion/react-client";
 import { IUser } from "../model/user.types";
 
 export const userApi = {
   getMe: () => {
     return queryOptions({
       queryKey: [KEYS_API.ACCOUNT],
-      queryFn: async ({ signal }) : Promise<IUser> => {
+      queryFn: async ({ signal }): Promise<IUser> => {
         const response = await fetch(`${BASE_API_URL}/auth`, {
           method: "GET",
           credentials: "include",
           signal,
         });
 
-        if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ message: "Ошибка сервера" }));
-          throw new Error(errorData.message);
-        }
+        await ensureApiSuccess(response);
 
         return response.json();
       },
@@ -32,12 +27,7 @@ export const userApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -52,12 +42,7 @@ export const userApi = {
       credentials: "include",
       body: formData,
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -66,12 +51,7 @@ export const userApi = {
       method: "DELETE",
       credentials: "include",
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -82,12 +62,7 @@ export const userApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -101,12 +76,7 @@ export const userApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 };

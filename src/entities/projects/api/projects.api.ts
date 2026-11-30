@@ -1,3 +1,4 @@
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL, KEYS_API } from "@/shared/config/api";
 import { queryOptions } from "@tanstack/react-query";
 import {
@@ -18,12 +19,7 @@ export const projectsApi = {
           signal,
         });
 
-        if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ message: "Ошибка сервера" }));
-          throw new Error(errorData.message);
-        }
+        await ensureApiSuccess(response);
 
         return response.json();
       },
@@ -39,12 +35,7 @@ export const projectsApi = {
           signal,
         });
 
-        if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ message: "Ошибка сервера" }));
-          throw new Error(errorData.message);
-        }
+        await ensureApiSuccess(response);
 
         return response.json();
       },
@@ -65,12 +56,7 @@ export const projectsApi = {
       body: formData,
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -88,12 +74,7 @@ export const projectsApi = {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -103,12 +84,7 @@ export const projectsApi = {
       credentials: "include",
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -123,12 +99,7 @@ export const projectsApi = {
       credentials: "include",
       body: formData,
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -137,12 +108,7 @@ export const projectsApi = {
       method: "DELETE",
       credentials: "include",
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -162,12 +128,7 @@ export const projectsApi = {
         body: JSON.stringify(data),
       },
     );
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -189,12 +150,7 @@ export const projectsApi = {
         body: JSON.stringify({ roleId }),
       },
     );
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -212,12 +168,7 @@ export const projectsApi = {
         credentials: "include",
       },
     );
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 };

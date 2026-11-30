@@ -2,7 +2,7 @@ import { coverApi } from "@/entities/cover/api/cover.api";
 import { Cover } from "@/entities/cover/model/types";
 import { useUpdatePage } from "@/entities/pages/hooks/use-update-page";
 import { useUploadCover } from "@/entities/pages/hooks/use-upload-cover";
-import { SidePanel, Upload } from "@/shared/ui";
+import { Popover, SidePanel, Upload } from "@/shared/ui";
 import TabsContent from "@/shared/ui/tabs/TabsContent";
 import { getMediaSource } from "@/shared/utils/get-media-source";
 import { translateCover } from "@/shared/utils/translateCover";
@@ -29,16 +29,16 @@ function Skeleton() {
   );
 }
 
-export function CoverSidePanel({
-  isOpen,
+export function CoverPanel({
   setIsOpen,
   pageId,
   projectId,
+  trigger,
 }: {
-  isOpen: boolean;
   setIsOpen: (value: boolean) => void;
   pageId: string;
   projectId: string;
+  trigger: React.ReactNode;
 }) {
   const { data, isLoading } = useQuery(coverApi.getCover());
   const { handleUpdate, isPending } = useUpdatePage({ pageId, projectId });
@@ -57,22 +57,19 @@ export function CoverSidePanel({
   }, {});
 
   return (
-    <SidePanel
-      className="max-w-135 w-full p-3"
-      isOpen={isOpen}
-      setIsOpen={setIsOpen}
-    >
+    <Popover trigger={trigger} setOpen={setIsOpen} enabledClick={true}>
       {isLoading ? (
         <Skeleton />
       ) : (
         <LayoutGroup id="CoverPage">
           <TabsContent
+            className="w-130 h-100 glass-panel p-1.5 overflow-scroll"
             tabs={[
               {
                 name: "cover",
                 label: "Галерия",
                 render: () => (
-                  <div className="flex flex-col overflow-scroll gap-3">
+                  <div className="flex flex-col gap-3">
                     {categoryCover &&
                       Object.entries(categoryCover).map(
                         ([category, covers]) => (
@@ -80,7 +77,14 @@ export function CoverSidePanel({
                             <div className="flex w-full text-xl p-1 text-text">
                               {translateCover({ cover: category })}
                             </div>
-                            <div className="flex flex-wrap gap-2">
+                            <div
+                              style={{
+                                display: "grid",
+                                gridTemplateColumns: "repeat(3, 1fr)",
+                                gridAutoRows: "minmax(0, 125px)",
+                              }}
+                              className="gap-1"
+                            >
                               {covers.map((cover) => (
                                 <button
                                   key={cover.id}
@@ -96,7 +100,7 @@ export function CoverSidePanel({
                                 >
                                   <img
                                     src={getMediaSource(cover.url)}
-                                    className="object-fill bg-gray w-63.5 h-32 object-[center_50%] rounded-sm"
+                                    className="object-fill bg-gray w-full h-full object-[center_50%] rounded-sm"
                                   />
                                 </button>
                               ))}
@@ -124,6 +128,6 @@ export function CoverSidePanel({
           />
         </LayoutGroup>
       )}
-    </SidePanel>
+    </Popover>
   );
 }

@@ -10,12 +10,14 @@ interface Props {
   databaseId: string;
   groupByFieldId?: string;
   canEdit: boolean;
+  canMoveCards: boolean;
 }
 
 export default function BoardView({
   databaseId,
   groupByFieldId,
   canEdit,
+  canMoveCards,
 }: Props) {
   const { id: projectId } = useParams<{ id: string }>();
   const { data: database } = useQuery(
@@ -30,6 +32,7 @@ export default function BoardView({
     <BoardContent
       title={database.name}
       canEdit={canEdit}
+      canMoveCards={canMoveCards}
       cardsById={boardModel.cardsById}
       databaseId={databaseId}
       groupByFieldId={groupByFieldId ?? ""}

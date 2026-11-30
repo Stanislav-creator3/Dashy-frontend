@@ -63,6 +63,11 @@ export const UploadPanel = ({
     });
   };
   const handleUpload = ({ file, id }: { file: File; id: string }) => {
+    if (file.size > 5 * 1024 * 1024) {
+      return toast.error("Размер не должен превышать 5мб", {
+        position: "bottom-right",
+      });
+    }
     uploadImage({
       file,
       id,

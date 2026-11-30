@@ -9,7 +9,7 @@ import { ThemeProvider } from "@/widgets/themeProvider";
 import { setInitialColorMode } from "@/shared/utils/setInitialColorMode";
 import Script from "next/script";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const mulish = Mulish({
   variable: "--font-mulish",
@@ -38,34 +38,36 @@ export default function RootLayout({
   modalSetting: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
+    <html
+      lang="ru"
+      suppressHydrationWarning
+      className={cn("font-sans", geist.variable)}
+    >
       <head>
         <Script id="theme-init" strategy="beforeInteractive">
           {setInitialColorMode}
         </Script>
       </head>
+      {/* В body не ставить отступы, так как select из radix ломает их */}
       <body
-        className={cn(
-          mulish.variable,
-          sourceCodePro.variable,
-          "antialiased",
-          "flex flex-col p-3"
-        )}
+        className={cn(mulish.variable, sourceCodePro.variable, "antialiased")}
       >
-        <div className="absolute top-1/2 left-1/2 -translate-1/2 h-screen w-screen overflow-hidden -z-1">
-          <div className="blop1"></div>
-          <div className="blop2"></div>
-          <div className="blop3"></div>
-        </div>
+        <div className="flex flex-col p-3">
+          <div className="absolute top-1/2 left-1/2 -translate-1/2 h-screen w-screen overflow-hidden -z-1">
+            <div className="blop1"></div>
+            <div className="blop2"></div>
+            <div className="blop3"></div>
+          </div>
 
-        <Provider>
-          <ThemeProvider />
-          <TimerProvider>{children}</TimerProvider>
-          <Toaster />
-          {modalCreateCollection}
-          {modalEditCollection}
-          {modalSetting}
-        </Provider>
+          <Provider>
+            <ThemeProvider />
+            <TimerProvider>{children}</TimerProvider>
+            <Toaster />
+            {modalCreateCollection}
+            {modalEditCollection}
+            {modalSetting}
+          </Provider>
+        </div>
       </body>
     </html>
   );

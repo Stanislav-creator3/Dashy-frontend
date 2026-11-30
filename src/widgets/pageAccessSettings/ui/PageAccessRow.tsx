@@ -6,23 +6,18 @@ import {
   IPageList,
 } from "@/entities/pages/model/page.types";
 import LevelBadge, { LEVEL_BADGE_STYLES } from "@/entities/pages/ui/LevelBadge";
-import { IRole, PROJECT_ROLE_TYPE } from "@/entities/roles/model/role.types";
-import { useUpdatePageAccess } from "@/features/pages/pageAccess";
-import { DropdownMenu } from "@/shared/ui";
+import { hasFullProjectAccess, IRole } from "@/entities/roles/model/role.types";
+import {
+  AccessLevelSelect,
+  useUpdatePageAccess,
+} from "@/features/pages/pageAccess";
 import { getIcon } from "@/shared/utils/getIcon";
 import { renderIcon } from "@/shared/utils/renderIcon";
 import { cn } from "@/shared/utils/utils";
-import { IoIosArrowDown, IoIosArrowForward } from "react-icons/io";
+import { IoIosArrowForward } from "react-icons/io";
 import { LuKeyRound, LuLock, LuUndo2 } from "react-icons/lu";
-import { MdCheck } from "react-icons/md";
 import { buildAccessBody, buildInheritBody } from "../model/buildAccessBody";
 import { PageNode, ResolvedAccess } from "../model/resolvePageAccess";
-
-const LEVEL_OPTIONS: { level: ACCESS_LEVEL; label: string }[] = [
-  { level: ACCESS_LEVEL.NONE, label: "Нет доступа" },
-  { level: ACCESS_LEVEL.VIEW, label: "Просмотр" },
-  { level: ACCESS_LEVEL.EDIT, label: "Редактирование" },
-];
 
 const SOURCE_OPTIONS = [
   { inherit: false, label: "Свой доступ", Icon: LuKeyRound },
@@ -229,7 +224,7 @@ export default function PageAccessRow({
                     )}
                   >
                     <span>{role.name}</span>
-                    {role.type !== PROJECT_ROLE_TYPE.CUSTOM ? (
+                    {hasFullProjectAccess(role.type) ? (
                       <span className="inline-flex items-center gap-1 text-xs text-gray">
                         <LuLock size={12} />
                         Полный доступ
@@ -237,44 +232,15 @@ export default function PageAccessRow({
                     ) : !canChangeLevels ? (
                       <LevelBadge level={resolved.levels.get(role.id)} />
                     ) : (
-                      <DropdownMenu
-                        enabledClick
-                        placement="bottom-end"
-                        zIndex={100}
-                        trigger={
-                          <button
-                            type="button"
-                            disabled={isPending}
-                            aria-label={`Доступ роли ${role.name}`}
-                            className="flex cursor-pointer items-center gap-1 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <LevelBadge level={resolved.levels.get(role.id)} />
-                            <IoIosArrowDown size={12} className="text-gray" />
-                          </button>
-                        }
-                        items={LEVEL_OPTIONS.map(({ level, label }) => ({
-                          label: (
-                            <div className="flex w-full items-center justify-between gap-3">
-                              <span>{label}</span>
-                              {(resolved.levels.get(role.id) ??
-                                ACCESS_LEVEL.NONE) === level && <MdCheck />}
-                            </div>
-                          ),
-                          onClick: () => {
-                            if (
-                              (resolved.levels.get(role.id) ??
-                                ACCESS_LEVEL.NONE) === level
-                            )
-                              return;
-                            updatePageAccess(
-                              buildAccessBody({
-                                resolved,
-                                roleId: role.id,
-                                level,
-                              }),
-                            );
-                          },
-                        }))}
+                      <AccessLevelSelect
+                        ariaLabel={`Доступ роли ${role.name}`}
+                        value={resolved.levels.get(role.id) ?? ACCESS_LEVEL.NONE}
+                        disabled={isPending}
+                        onChange={(level) => {
+                          updatePageAccess(
+                            buildAccessBody({ resolved, roleId: role.id, level }),
+                          );
+                        }}
                       />
                     )}
                   </div>

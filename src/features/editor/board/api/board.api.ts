@@ -1,3 +1,4 @@
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL } from "@/shared/config/api";
 import { IBlockCreate } from "../../model/block.types";
 
@@ -10,12 +11,7 @@ export const boardApi = {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 };

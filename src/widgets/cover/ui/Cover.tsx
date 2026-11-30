@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { pagesApi } from "@/entities/pages/api/pages.api";
 import { cn } from "@/shared/utils/utils";
-import { CoverSidePanel } from "./CoverSidePanel";
+import { CoverPanel } from "./CoverPanel";
 import { useDeleteCover } from "@/entities/pages/hooks/use-delete-covet";
 
 export default function Cover({
@@ -46,12 +46,19 @@ export default function Cover({
             className="w-full h-full bg-gray object-cover rounded-t-2xl"
           />
           <div className="absolute top-5 right-5 flex gap-2 invisible group-hover:visible">
-            <button
-              className="p-1 bg-black text-white opacity-100 cursor-pointer rounded-lg transition-colors duration-200 hover:opacity-80"
-              onClick={() => setOpenSidePanel(true)}
-            >
-              Сменить обложку
-            </button>
+            <CoverPanel
+              pageId={pageId}
+              projectId={projectId}
+              trigger={
+                <button
+                  className="p-1 bg-black text-white opacity-100 cursor-pointer rounded-lg transition-colors duration-200 hover:opacity-80"
+                  onClick={() => setOpenSidePanel(true)}
+                >
+                  Сменить обложку
+                </button>
+              }
+              setIsOpen={setOpenSidePanel}
+            />
             <button
               className="p-1 bg-black text-white opacity-100 cursor-pointer rounded-lg transition-colors duration-200 hover:opacity-80 disabled:opacity-80"
               onClick={() => deleteCover()}
@@ -60,13 +67,6 @@ export default function Cover({
               Удалить обложку
             </button>
           </div>
-
-          <CoverSidePanel
-            pageId={pageId}
-            projectId={projectId}
-            isOpen={openSidePanel}
-            setIsOpen={setOpenSidePanel}
-          />
         </>
       )}
     </div>

@@ -1,15 +1,20 @@
 "use client";
 
-import DropdownMenu from "@/shared/ui/dropdownMenu/DropdownMenu";
-import { cn } from "@/shared/utils/utils";
-import { IoIosArrowDown } from "react-icons/io";
-import { MdCheck } from "react-icons/md";
 import { ACCESS_LEVEL } from "@/entities/pages/model/page.types";
 import LevelBadge from "@/entities/pages/ui/LevelBadge";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/radixUi/ui/select";
 
 const OPTIONS: { value: ACCESS_LEVEL; label: string }[] = [
   { value: ACCESS_LEVEL.NONE, label: "Нет доступа" },
   { value: ACCESS_LEVEL.VIEW, label: "Просмотр" },
+  { value: ACCESS_LEVEL.MEMBER, label: "Участник" },
   { value: ACCESS_LEVEL.EDIT, label: "Редактирование" },
 ];
 
@@ -24,39 +29,29 @@ export default function AccessLevelSelect({
   disabled?: boolean;
   ariaLabel?: string;
 }) {
-  const trigger = (
-    <button
-      type="button"
-      aria-label={ariaLabel}
-      disabled={disabled}
-      className={cn(
-        "flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm text-text cursor-pointer hover:bg-bg-hover disabled:opacity-50 disabled:cursor-not-allowed",
-      )}
-    >
-      <LevelBadge level={value} />
-      <IoIosArrowDown />
-    </button>
-  );
-
-  if (disabled) return trigger;
-
   return (
-    <DropdownMenu
-      enabledClick
-      placement="bottom-end"
-      zIndex={100}
-      trigger={trigger}
-      items={OPTIONS.map((option) => ({
-        label: (
-          <div className="flex w-full items-center justify-between gap-3">
-            <span>{option.label}</span>
-            {option.value === value && <MdCheck />}
-          </div>
-        ),
-        onClick: () => {
-          if (option.value !== value) onChange(option.value);
-        },
-      }))}
-    />
+    <Select
+      value={value}
+      disabled={disabled}
+      onValueChange={(level) => onChange(level as ACCESS_LEVEL)}
+    >
+      <SelectTrigger
+        aria-label={ariaLabel}
+        className="cursor-pointer border-border py-0 text-text hover:bg-bg-hover"
+      >
+        <SelectValue>
+          <LevelBadge level={value} />
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {OPTIONS.map(({ value, label }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }

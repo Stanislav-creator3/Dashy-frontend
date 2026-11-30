@@ -1,3 +1,4 @@
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL, KEYS_API } from "@/shared/config/api";
 import { queryOptions } from "@tanstack/react-query";
 import { IRole, IRoleBody } from "../model/role.types";
@@ -16,12 +17,7 @@ export const rolesApi = {
           },
         );
 
-        if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ message: "Ошибка сервера" }));
-          throw new Error(errorData.message);
-        }
+        await ensureApiSuccess(response);
 
         return response.json();
       },
@@ -42,12 +38,7 @@ export const rolesApi = {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -70,12 +61,7 @@ export const rolesApi = {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -94,12 +80,7 @@ export const rolesApi = {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 };

@@ -44,7 +44,7 @@ export function ColumnItem({
   }) => void;
 }) {
   const { id: projectId } = useParams<{ id: string }>();
-  const { databaseId, setItemsByColumn, cardsById, canEdit } = useBoard();
+  const { databaseId, canEdit, canDragCards } = useBoard();
   const openSidePanel = useOpenPageSidePanel();
 
   const queryClient = useQueryClient();
@@ -101,7 +101,7 @@ export function ColumnItem({
     id,
     index,
     type: "item",
-    disabled: !canEdit,
+    disabled: !canDragCards,
     accept: "item",
     group: column,
     sensors: [

@@ -10,6 +10,7 @@ import { pagesApi } from "@/entities/pages/api/pages.api";
 import PageClient from "./PageClient";
 import { IPage } from "@/entities/pages/model/page.types";
 import { cookies } from "next/headers";
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL } from "@/shared/config/api";
 import { Metadata } from "next";
 import { emojiToFavicon } from "@/shared/utils/emojiToFavicon";
@@ -43,12 +44,7 @@ async function getPage(
     cache: "no-store",
   });
 
-  if (!response.ok) {
-    const errorData = await response
-      .json()
-      .catch(() => ({ message: "Ошибка сервера" }));
-    throw new Error(errorData.message || "Страница не найден");
-  }
+  await ensureApiSuccess(response, "Страница не найдена");
 
   return await response.json();
 }

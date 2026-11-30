@@ -1,4 +1,5 @@
 import { IProject } from "@/entities/projects/model/project.types";
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL } from "@/shared/config/api";
 import { Card, Container, Tabs } from "@/shared/ui";
 import { LayoutGroup } from "motion/react";
@@ -31,12 +32,7 @@ async function getProject(
     next: { revalidate: 3600 },
   });
 
-  if (!response.ok) {
-    const errorData = await response
-      .json()
-      .catch(() => ({ message: "Ошибка сервера" }));
-    throw new Error(errorData.message || "Проект не найден");
-  }
+  await ensureApiSuccess(response, "Проект не найден");
 
   return await response.json();
 }

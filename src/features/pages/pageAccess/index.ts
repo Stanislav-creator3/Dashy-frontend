@@ -1,4 +1,5 @@
 import { useUpdatePageAccess } from "./hooks/use-update-page-access";
+import AccessLevelSelect from "./ui/AccessLevelSelect";
 import PageAccessModal from "./ui/PageAccessModal";
 
-export { PageAccessModal, useUpdatePageAccess };
+export { AccessLevelSelect, PageAccessModal, useUpdatePageAccess };

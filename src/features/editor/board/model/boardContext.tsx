@@ -7,6 +7,7 @@ interface BoardContextValue {
   databaseId: string;
   groupByFieldId?: string;
   canEdit: boolean;
+  canDragCards: boolean;
   columnsItems: IBoardColumn[];
   itemsByColumn: Record<string, string[]>;
   setColumnsItems: Dispatch<SetStateAction<IBoardColumn[]>>;

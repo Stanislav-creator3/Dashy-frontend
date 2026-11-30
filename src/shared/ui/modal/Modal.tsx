@@ -54,7 +54,7 @@ export default function Modal({
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onHandleClose(e);
+      if (e.key === "Escape" && !e.defaultPrevented) onHandleClose(e);
     };
 
     document.addEventListener("keydown", handleEsc);

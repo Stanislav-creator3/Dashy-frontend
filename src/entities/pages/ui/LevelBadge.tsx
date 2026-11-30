@@ -5,6 +5,7 @@ export const LEVEL_BADGE_STYLES = {
   none: "bg-(--color-bg-gray) text-(color:--color-text-gray)",
   view: "bg-(--color-bg-blue) text-(color:--color-text-blue)",
   edit: "bg-(--color-bg-green) text-(color:--color-text-green)",
+  member: "bg-(--color-bg-yellow) text-(color:--color-text-yellow)",
 };
 
 const LEVELS = {
@@ -14,6 +15,7 @@ const LEVELS = {
   },
   [ACCESS_LEVEL.VIEW]: { label: "Просмотр", style: LEVEL_BADGE_STYLES.view },
   [ACCESS_LEVEL.NONE]: { label: "Нет доступа", style: LEVEL_BADGE_STYLES.none },
+  [ACCESS_LEVEL.MEMBER]: { label: "Участник", style: LEVEL_BADGE_STYLES.member },
 };
 
 const NONE = { label: "Нет доступа", style: LEVEL_BADGE_STYLES.none };

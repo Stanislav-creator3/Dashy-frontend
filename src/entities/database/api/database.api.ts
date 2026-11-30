@@ -1,3 +1,4 @@
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL, KEYS_API } from "@/shared/config/api";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 import {
@@ -26,12 +27,7 @@ export const databaseApi = {
                 },
               );
 
-              if (!response.ok) {
-                const errorData = await response
-                  .json()
-                  .catch(() => ({ message: "Ошибка сервера" }));
-                throw new Error(errorData.message);
-              }
+              await ensureApiSuccess(response);
 
               return response.json();
             },
@@ -57,12 +53,7 @@ export const databaseApi = {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -80,12 +71,7 @@ export const databaseApi = {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -111,12 +97,7 @@ export const databaseApi = {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 
@@ -146,13 +127,32 @@ export const databaseApi = {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
+  },
+
+  moveBoardRow: async ({
+    projectId,
+    databaseId,
+    rowId,
+    data,
+  }: {
+    projectId: string;
+    databaseId: string;
+    rowId: string;
+    data: { optionId: string; position: number };
+  }): Promise<void> => {
+    const response = await fetch(
+      `${BASE_API_URL}/${projectId}/database/${databaseId}/rows/${rowId}/position`,
+      {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      },
+    );
+
+    await ensureApiSuccess(response);
   },
 
   createField: async ({
@@ -180,12 +180,7 @@ export const databaseApi = {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
 
     return await response.json();
   },
@@ -214,12 +209,7 @@ export const databaseApi = {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
 
     return await response.json();
   },
@@ -245,12 +235,7 @@ export const databaseApi = {
         credentials: "include",
       },
     );
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 };

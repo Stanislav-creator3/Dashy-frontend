@@ -1,3 +1,4 @@
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL, KEYS_API } from "@/shared/config/api";
 import { queryOptions } from "@tanstack/react-query";
 
@@ -12,12 +13,7 @@ export const timerTrackerApi = {
           signal,
         });
 
-        if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ message: "Ошибка сервера" }));
-          throw new Error(errorData.message);
-        }
+        await ensureApiSuccess(response);
 
         return response.json();
       },
@@ -31,12 +27,7 @@ export const timerTrackerApi = {
       body: JSON.stringify(body),
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
 
     return response.json();
   },
@@ -49,12 +40,7 @@ export const timerTrackerApi = {
       body: JSON.stringify(body),
     });
 
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
 
     return response.json();
   },

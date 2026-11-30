@@ -7,7 +7,7 @@ import {
   IUpdatePageAccess,
 } from "@/entities/pages/model/page.types";
 import { rolesApi } from "@/entities/roles/api/roles.api";
-import { IRole, PROJECT_ROLE_TYPE } from "@/entities/roles/model/role.types";
+import { hasFullProjectAccess, IRole } from "@/entities/roles/model/role.types";
 import { Button } from "@/shared/ui";
 import Checkbox from "@/shared/ui/checkbox/Checkbox";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,14 +23,14 @@ import AccessLevelSelect from "./AccessLevelSelect";
 
 function getDefaultValues(
   data: IPageAccess,
-  customRoles: IRole[],
+  editableRoles: IRole[],
 ): TypePageAccessSchema {
   const levels = new Map(data.access.map((item) => [item.role.id, item.level]));
 
   return {
     inheritAccess: data.inheritAccess,
     access: Object.fromEntries(
-      customRoles.map((role) => [
+      editableRoles.map((role) => [
         role.id,
         levels.get(role.id) ?? ACCESS_LEVEL.NONE,
       ]),
@@ -64,15 +64,15 @@ function PageAccessFormContent({
 
   // Владелец и админ имеют полный доступ, его не настраивают
   const fullAccessRoles = roles.filter(
-    (role) => role.type !== PROJECT_ROLE_TYPE.CUSTOM,
+    (role) => hasFullProjectAccess(role.type),
   );
-  const customRoles = roles.filter(
-    (role) => role.type === PROJECT_ROLE_TYPE.CUSTOM,
+  const editableRoles = roles.filter(
+    (role) => !hasFullProjectAccess(role.type),
   );
 
   const form = useForm<TypePageAccessSchema>({
     resolver: zodResolver(pageAccessSchema),
-    defaultValues: getDefaultValues(data, customRoles),
+    defaultValues: getDefaultValues(data, editableRoles),
   });
 
   const inheritAccess = form.watch("inheritAccess");
@@ -125,7 +125,7 @@ function PageAccessFormContent({
               <p className="text-sm text-gray">Полный доступ</p>
             </li>
           ))}
-          {customRoles.map((role) => (
+          {editableRoles.map((role) => (
             <li
               key={role.id}
               className="flex items-center justify-between gap-3 py-3 border-b border-border"

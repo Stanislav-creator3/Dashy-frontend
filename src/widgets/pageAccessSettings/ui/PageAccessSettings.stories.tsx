@@ -1,7 +1,8 @@
 import { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { http, HttpResponse } from "msw";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { BASE_API_URL } from "@/shared/config/api";
+import { Modal } from "@/shared/ui";
 import {
   ACCESS_LEVEL,
   IPageList,
@@ -15,8 +16,8 @@ const PROJECT_ID = "project-1";
 const roles = [
   { id: "owner", name: "Владелец", type: PROJECT_ROLE_TYPE.OWNER },
   { id: "admin", name: "Администратор", type: PROJECT_ROLE_TYPE.ADMIN },
-  { id: "member", name: "Участник", type: PROJECT_ROLE_TYPE.CUSTOM },
-  { id: "viewer", name: "Наблюдатель", type: PROJECT_ROLE_TYPE.CUSTOM },
+  { id: "member", name: "Участник", type: PROJECT_ROLE_TYPE.MEMBER },
+  { id: "viewer", name: "Наблюдатель", type: PROJECT_ROLE_TYPE.VIEWER },
   { id: "acct", name: "Бухгалтер", type: PROJECT_ROLE_TYPE.CUSTOM },
 ];
 
@@ -149,8 +150,14 @@ export const OwnAccess: Story = {
       await canvas.findByRole("button", { name: "Свой доступ", pressed: true }),
     ).toBeInTheDocument();
     await expect(
-      await canvas.findByRole("button", { name: "Доступ роли Участник" }),
+      await canvas.findByRole("combobox", { name: "Доступ роли Участник" }),
     ).toHaveTextContent("Просмотр");
+    await expect(
+      canvas.getByRole("combobox", { name: "Доступ роли Наблюдатель" }),
+    ).toBeEnabled();
+    await expect(
+      canvas.queryByRole("combobox", { name: "Доступ роли Администратор" }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -176,7 +183,7 @@ export const ClickExpandsRow: Story = {
       await canvas.findByRole("button", { name: "Свой доступ", pressed: true }),
     ).toBeInTheDocument();
     await expect(
-      await canvas.findByRole("button", { name: "Доступ роли Бухгалтер" }),
+      await canvas.findByRole("combobox", { name: "Доступ роли Бухгалтер" }),
     ).toHaveTextContent("Редактирование");
   },
 };
@@ -194,28 +201,72 @@ export const InheritToggle: Story = {
       }),
     ).toBeInTheDocument();
     await expect(
-      canvas.queryByRole("button", { name: "Доступ роли Участник" }),
+      canvas.queryByRole("combobox", { name: "Доступ роли Участник" }),
     ).toBeNull();
   },
 };
 
-// Уровень роли меняется прямо в раскрытой строке через выпадающее меню
-export const ChangeLevelMenu: Story = {
+const onCloseSettings = fn();
+const onUpdateAccess = fn();
+
+export const ChangeLevelSelect: Story = {
+  name: "Изменение уровня доступа",
   args: { initialOpenId: "s13" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+  decorators: [
+    (Story) => (
+      <Modal isOpen onClose={onCloseSettings} width="full">
+        <Story />
+      </Modal>
+    ),
+  ],
+  parameters: {
+    msw: {
+      handlers: [
+        http.put(
+          `${BASE_API_URL}/${PROJECT_ID}/pages/access/:id`,
+          async ({ request, params }) => {
+            const body = await request.json();
+            onUpdateAccess(params.id, body);
+            return HttpResponse.json(body);
+          },
+        ),
+        ...createHandlers(),
+      ],
+    },
+  },
+  play: async () => {
     const body = within(document.body);
+    const select = await body.findByRole("combobox", {
+      name: "Доступ роли Участник",
+    });
 
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "Доступ роли Участник" }),
-    );
+    await userEvent.click(select);
 
-    const items = await body.findAllByRole("menuitem");
+    const listbox = await body.findByRole("listbox");
+    const items = within(listbox).getAllByRole("option");
     await expect(items.map((item) => item.textContent)).toEqual([
       "Нет доступа",
       "Просмотр",
+      "Участник",
       "Редактирование",
     ]);
+    await expect(
+      within(listbox).getByRole("option", { name: "Просмотр", selected: true }),
+    ).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(select).toHaveFocus());
+    await expect(onCloseSettings).not.toHaveBeenCalled();
+    await expect(onUpdateAccess).not.toHaveBeenCalled();
+
+    await userEvent.click(select);
+    await userEvent.click(await body.findByRole("option", { name: "Участник" }));
+
+    await waitFor(() => expect(onUpdateAccess).toHaveBeenCalledTimes(1));
+    await expect(onUpdateAccess).toHaveBeenCalledWith("s13", {
+      inheritAccess: false,
+      access: [{ roleId: "member", level: ACCESS_LEVEL.MEMBER }],
+    });
   },
 };
 

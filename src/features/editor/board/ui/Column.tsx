@@ -47,6 +47,7 @@ export function Column({
     itemsByColumn,
     cardsById,
     canEdit,
+    canDragCards,
   } = useBoard();
 
   const { createCard, isPending: isPendingCard } = useCreateCardBoard({
@@ -148,7 +149,7 @@ export function Column({
     id,
     index,
     type: "column",
-    disabled: !canEdit,
+    disabled: { draggable: !canEdit, droppable: !canEdit && !canDragCards },
     collisionPriority: CollisionPriority.Low,
     accept: ["item", "column"],
   });

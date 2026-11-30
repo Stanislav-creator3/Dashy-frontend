@@ -10,8 +10,8 @@ const PROJECT_ID = "project-1";
 const roles = [
   { id: "role-owner", name: "Владелец", type: PROJECT_ROLE_TYPE.OWNER },
   { id: "role-admin", name: "Администратор", type: PROJECT_ROLE_TYPE.ADMIN },
-  { id: "role-member", name: "Участник", type: PROJECT_ROLE_TYPE.CUSTOM },
-  { id: "role-viewer", name: "Наблюдатель", type: PROJECT_ROLE_TYPE.CUSTOM },
+  { id: "role-member", name: "Участник", type: PROJECT_ROLE_TYPE.MEMBER },
+  { id: "role-viewer", name: "Наблюдатель", type: PROJECT_ROLE_TYPE.VIEWER },
   { id: "role-accountant", name: "Бухгалтер", type: PROJECT_ROLE_TYPE.CUSTOM },
 ];
 
@@ -101,10 +101,20 @@ export const RolesOwner: Story = {
     await expect(
       await canvas.findByRole("button", { name: "Удалить роль Бухгалтер" }),
     ).toBeInTheDocument();
-    // Системные роли удалить нельзя
+    for (const role of ["Участник", "Наблюдатель"]) {
+      await expect(
+        canvas.getByRole("button", { name: `Переименовать роль ${role}` }),
+      ).toBeInTheDocument();
+      await expect(
+        canvas.queryByRole("button", { name: `Удалить роль ${role}` }),
+      ).not.toBeInTheDocument();
+    }
     await expect(
-      canvas.queryByRole("button", { name: "Удалить роль Владелец" }),
-    ).toBeNull();
+      canvas.queryByRole("button", { name: "Переименовать роль Владелец" }),
+    ).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole("button", { name: "Переименовать роль Администратор" }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -124,6 +134,9 @@ export const RolesMember: Story = {
     await expect(
       canvas.queryByRole("button", { name: "Удалить роль Бухгалтер" }),
     ).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: "Переименовать роль Наблюдатель" }),
+    ).not.toBeInTheDocument();
   },
 };
 

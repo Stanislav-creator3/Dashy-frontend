@@ -1,3 +1,4 @@
+import { ensureApiSuccess } from "@/shared/api/ensure-api-success";
 import { BASE_API_URL } from "@/shared/config/api";
 
 export const filesApi = {
@@ -16,12 +17,7 @@ export const filesApi = {
       credentials: "include",
       body: formData,
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
   remove: async (fileName: string): Promise<boolean> => {
@@ -30,12 +26,7 @@ export const filesApi = {
       method: "DELETE",
       credentials: "include",
     });
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ message: "Ошибка сервера" }));
-      throw new Error(errorData.message);
-    }
+    await ensureApiSuccess(response);
     return await response.json();
   },
 };

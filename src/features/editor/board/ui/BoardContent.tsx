@@ -16,13 +16,13 @@ import { BoardSettings } from "./boardSettings";
 import { ButtonNewColumn } from "./ButtonNewColumn";
 import { ColumnItem } from "./ColumItem";
 import { Column } from "./Column";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BoardCard, IBoardColumn } from "../model/board.types";
 import { DatabaseColorId } from "@/entities/database/model/databaseColors";
 import { useUpdateBoardCard } from "../hooks/useUpdataBoardCard";
+import { useMoveBoardCard } from "../hooks/useMoveBoardCard";
 import { useUpdataColumn } from "../hooks/useUpdataColumn";
 import { AnimatePresence, motion } from "motion/react";
-import { useDeleteFieldOptions } from "../hooks/useDeleteFieldOption";
 import { calculatePosition } from "@/shared/utils/calculatePosition";
 import { TitleDatabase } from "@/widgets/titleDatabase";
 
@@ -34,9 +34,11 @@ export function BoardContent({
   itemsByColumnBoard = {},
   cardsById,
   canEdit,
+  canMoveCards,
 }: {
   title?: string;
   canEdit: boolean;
+  canMoveCards: boolean;
   databaseId: string;
   groupByFieldId: string;
   columnsBoard: IBoardColumn[];
@@ -51,12 +53,11 @@ export function BoardContent({
     projectId,
     databaseId,
   });
-
-  const { onDeleteFieldOption, onDeleteFieldOptionPending } =
-    useDeleteFieldOptions({
-      databaseId,
-      projectId,
-    });
+  const { mutate: moveCard, isPending: isMovingCard } = useMoveBoardCard(
+    projectId,
+    databaseId,
+  );
+  const canDragCards = canMoveCards && !isMovingCard;
 
   const { updataColumn } = useUpdataColumn({
     projectId,
@@ -64,6 +65,10 @@ export function BoardContent({
   });
   const [columnsItems, setColumnsItems] = useState(columnsBoard);
   const [itemsByColumn, setItemsByColumn] = useState(itemsByColumnBoard);
+  const cardDrag = useRef<{
+    initial: typeof itemsByColumn;
+    current: typeof itemsByColumn;
+  } | null>(null);
 
   const value = {
     columnsItems,
@@ -75,6 +80,7 @@ export function BoardContent({
     groupByFieldId,
     cardsById,
     canEdit,
+    canDragCards,
   };
 
   const otherColumnsProperty = (id: string) => {
@@ -121,16 +127,6 @@ export function BoardContent({
         config: config,
       },
     });
-  };
-
-  const deleteColumn = (optionsId: string, moveToId?: string) => {
-    setColumnsItems((prev) => prev.filter((item) => item.id !== optionsId));
-    setItemsByColumn((prev) => {
-      const newItemsByColumn = { ...prev };
-      delete newItemsByColumn[optionsId];
-      return newItemsByColumn;
-    });
-    onDeleteFieldOption({ fieldId: groupByFieldId, optionsId, moveToId });
   };
 
   return (
@@ -187,33 +183,33 @@ export function BoardContent({
                 threshold: { x: 0.2, y: 0.2 },
               }),
             ]}
+            onDragStart={({ operation }) => {
+              if (canDragCards && operation.source?.type === "item") {
+                cardDrag.current = {
+                  initial: itemsByColumn,
+                  current: itemsByColumn,
+                };
+              }
+            }}
             onDragOver={(event) => {
-              const { source, target } = event.operation;
-
-              if (!canEdit || source?.type === "column") return;
-
-              const moved = move(itemsByColumn, event);
-              setItemsByColumn(moved);
+              const drag = cardDrag.current;
+              if (
+                !canDragCards ||
+                !drag ||
+                event.operation.source?.type !== "item"
+              ) {
+                return;
+              }
+              drag.current = move(drag.current, event);
+              setItemsByColumn(drag.current);
             }}
             onDragEnd={(event) => {
               const { source, target } = event.operation;
 
-              if (!canEdit || !source || !target) return;
-
-              if (event.canceled) return;
-
-              if (source.type === "column") {
+              if (source?.type === "column") {
+                if (!canEdit || !target || event.canceled) return;
                 const moved = move(columnsItems, event);
                 setColumnsItems(moved);
-                const index = moved.findIndex(
-                  (column) => column.id === source.id,
-                );
-
-                const prevIndex = moved[index - 1]?.position;
-                const nextIndex = moved[index + 1]?.position;
-                console.log(prevIndex, nextIndex);
-                const newPosition = calculatePosition(prevIndex, nextIndex);
-                console.log(newPosition);
 
                 updataColumn({
                   fieldId: groupByFieldId,
@@ -231,34 +227,45 @@ export function BoardContent({
 
                 return;
               }
+
+              const drag = cardDrag.current;
+              cardDrag.current = null;
+              if (!drag) return;
+              if (!canDragCards || !source || !target || event.canceled) {
+                setItemsByColumn(drag.initial);
+                return;
+              }
+
               const cardId = String(source.id);
 
-              const columnId = Object.keys(itemsByColumn).find((key) =>
-                itemsByColumn[key].includes(cardId),
+              const columnId = Object.keys(drag.current).find((key) =>
+                drag.current[key].includes(cardId),
               );
 
               if (!columnId) return;
 
-              const cardsIds = itemsByColumn[columnId];
+              const cardsIds = drag.current[columnId];
               const index = cardsIds.indexOf(cardId);
+              if (drag.initial[columnId]?.[index] === cardId) return;
 
-              const prevCardId = cardsById.get(cardsIds[index - 1])?.position;
-              const nextCardId = cardsById.get(cardsIds[index + 1])?.position;
+              const previousPosition = cardsById.get(
+                cardsIds[index - 1],
+              )?.position;
+              const nextPosition = cardsById.get(cardsIds[index + 1])?.position;
 
-              const newPosition = calculatePosition(prevCardId, nextCardId);
-
-              updateCard({
-                rowId: cardId,
-                data: {
-                  position: newPosition,
-                  cells: [
-                    {
-                      fieldId: groupByFieldId,
-                      value: columnId,
-                    },
-                  ],
+              moveCard(
+                {
+                  rowId: cardId,
+                  optionId: columnId,
+                  position: calculatePosition(previousPosition, nextPosition),
                 },
-              });
+                {
+                  onError: () =>
+                    setItemsByColumn((items) =>
+                      items === drag.current ? drag.initial : items,
+                    ),
+                },
+              );
             }}
           >
             <div className="flex p-1 gap-1 items-start w-max px-[calc(50cqw_-_372px)] ">
